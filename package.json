@@ -1,0 +1,16 @@
+{
+  "name": "mediadownloader",
+  "version": "1.0.1",
+  "description": "Video and audio downloader for media you own or are authorized to download",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": [],
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "cors": "^2.8.6",
+    "express": "^5.3.0"
+  }
+}

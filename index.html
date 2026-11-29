@@ -1,0 +1,1235 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090b12">
+<meta name="description" content="A modern media manager for authorized video and audio content.">
+<title>Video & Audio Downloader</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%236366f1'/%3E%3Cpolygon points='38,28 74,50 38,72' fill='white'/%3E%3C/svg%3E">
+
+<style>
+:root {
+  --bg:#090b12;
+  --card:#171b2a;
+  --surface:#101522;
+  --purple:#8055f5;
+  --text:#fff;
+  --muted:#b7bfd0;
+  --border:rgba(255,255,255,.10);
+}
+
+* {
+  box-sizing:border-box;
+  margin:0;
+  padding:0;
+}
+
+html {
+  scroll-behavior:smooth;
+}
+
+body {
+  min-height:100vh;
+  color:var(--text);
+  background:
+    radial-gradient(ellipse at 50% 5%,rgba(90,55,155,.30),transparent 55%),
+    var(--bg);
+  font-family:Inter,Arial,sans-serif;
+}
+
+/* HEADER */
+
+.site-header {
+  width:100%;
+  min-height:72px;
+  background:rgba(15,16,30,.95);
+  border-bottom:1px solid var(--border);
+}
+
+.header-inner {
+  width:min(1180px,calc(100% - 40px));
+  min-height:72px;
+  margin:auto;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:20px;
+}
+
+.brand {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  color:white;
+  font-size:19px;
+  font-weight:800;
+  text-decoration:none;
+}
+
+.brand-icon {
+  width:38px;
+  height:38px;
+  display:grid;
+  place-items:center;
+  border-radius:11px;
+  background:linear-gradient(140deg,#945dff,#5947e9);
+  box-shadow:0 7px 22px #8055f544;
+}
+
+.nav {
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+}
+
+.nav a {
+  color:#c5cada;
+  text-decoration:none;
+  font-size:13px;
+  padding:9px 12px;
+  border-radius:9px;
+  transition:.2s;
+}
+
+.nav a:hover {
+  background:#ffffff12;
+  color:white;
+}
+
+/* MAIN */
+
+main {
+  width:min(1050px,calc(100% - 36px));
+  margin:auto;
+  padding:55px 0 55px;
+  text-align:center;
+}
+
+.eyebrow {
+  display:inline-block;
+  padding:9px 16px;
+  color:#d7c9ff;
+  background:#8055f522;
+  border:1px solid #8055f555;
+  border-radius:30px;
+  font-size:13px;
+}
+
+h1 {
+  margin:23px 0 14px;
+  font-size:clamp(35px,6vw,58px);
+  letter-spacing:-2px;
+  line-height:1.15;
+  font-weight:850;
+}
+
+h1 span {
+  background:linear-gradient(90deg,#c6b7ff,#5de0d1);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+}
+
+.intro {
+  max-width:650px;
+  margin:auto;
+  color:var(--muted);
+  font-size:15px;
+  line-height:1.8;
+}
+
+/* PLATFORM LOGOS */
+
+.platforms {
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:18px;
+  max-width:1050px;
+  margin:32px auto 35px;
+}
+
+.platform {
+  min-height:137px;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  gap:13px;
+  padding:18px;
+  border:1px solid var(--border);
+  border-radius:20px;
+  background:#171b2a;
+  transition:.3s ease;
+}
+
+.platform:hover {
+  transform:translateY(-5px);
+  border-color:#8055f5;
+  box-shadow:0 10px 30px #8055f533;
+}
+
+.platform img {
+  width:43px;
+  height:43px;
+  object-fit:contain;
+}
+
+.platform strong {
+  font-size:17px;
+  color:white;
+}
+
+/* DOWNLOADER CARD */
+
+.tool-card {
+  width:100%;
+  margin:0 auto;
+  padding:28px 32px;
+  text-align:left;
+  border:1px solid var(--border);
+  border-radius:25px;
+  background:linear-gradient(145deg,#1b2030,#111725);
+  box-shadow:0 22px 65px #0005;
+}
+
+.field-label {
+  display:block;
+  margin-bottom:13px;
+  font-size:16px;
+  font-weight:800;
+}
+
+.url-row {
+  display:flex;
+  align-items:stretch;
+  gap:12px;
+}
+
+.url-field {
+  flex:1;
+  min-width:0;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:0 16px;
+  border:1px solid #30394d;
+  border-radius:15px;
+  background:#0e1422;
+}
+
+.url-field input {
+  width:100%;
+  min-width:0;
+  padding:18px 0;
+  border:0;
+  outline:none;
+  color:white;
+  background:transparent;
+  font-size:15px;
+}
+
+.url-field input::placeholder {
+  color:#8290a8;
+}
+
+.btn {
+  min-height:55px;
+  padding:0 22px;
+  border:0;
+  border-radius:14px;
+  color:white;
+  font-size:15px;
+  font-weight:800;
+  cursor:pointer;
+  transition:.2s;
+}
+
+.btn:hover {
+  transform:translateY(-2px);
+  filter:brightness(1.1);
+}
+
+.paste-btn,.clear-btn {
+  background:#303a52;
+}
+
+button:focus-visible,
+input:focus-visible,
+a:focus-visible {
+  outline:3px solid #b8a3ff;
+  outline-offset:3px;
+}
+
+/* STATUS */
+
+.status {
+  display:none;
+  margin-top:15px;
+  padding:13px;
+  border-radius:11px;
+  font-size:13px;
+  line-height:1.6;
+  overflow-wrap:anywhere;
+}
+
+.status.show {
+  display:block;
+}
+
+.status.success {
+  color:#9cf3d0;
+  background:#10b9811c;
+  border:1px solid #10b98155;
+}
+
+.status.error {
+  color:#ffb1b1;
+  background:#ff34341c;
+  border:1px solid #ff343455;
+}
+
+.status.info {
+  color:#d7c9ff;
+  background:#8055f522;
+  border:1px solid #8055f555;
+}
+
+/* FORMAT */
+
+.format-block {
+  margin-top:26px;
+}
+
+.format-options {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:14px;
+}
+
+.format-option {
+  display:flex;
+  align-items:center;
+  gap:13px;
+  min-height:68px;
+  padding:16px 20px;
+  border:1px solid #343d52;
+  border-radius:16px;
+  background:#101625;
+  cursor:pointer;
+  transition:.2s;
+}
+
+.format-option:has(input:checked) {
+  border-color:#a080ff;
+  background:#8055f52b;
+}
+
+.format-option input {
+  width:19px;
+  height:19px;
+  accent-color:#9775ff;
+}
+
+.format-option strong {
+  font-size:16px;
+}
+
+.continue-btn {
+  width:100%;
+  min-height:65px;
+  margin-top:28px;
+  border:0;
+  border-radius:16px;
+  background:linear-gradient(100deg,#1877f2,#8055f5,#e4408f,#ff3434);
+  color:white;
+  font-size:19px;
+  font-weight:850;
+  cursor:pointer;
+  transition:.2s;
+}
+
+.continue-btn:hover {
+  filter:saturate(1.2) brightness(1.1);
+}
+
+.continue-btn:disabled {
+  opacity:.6;
+  cursor:wait;
+}
+
+/* RESULT */
+
+.result {
+  display:none;
+  margin-top:20px;
+  padding:22px;
+  text-align:center;
+  border:1px solid #10b98177;
+  border-radius:15px;
+  background:#101c20;
+}
+
+.result h3 {
+  margin-bottom:10px;
+  color:#8af0c5;
+}
+
+.result p {
+  color:var(--muted);
+  font-size:13px;
+}
+
+.download-btn {
+  display:inline-block;
+  margin-top:17px;
+  padding:14px 28px;
+  border-radius:12px;
+  background:#10b981;
+  color:white;
+  font-weight:800;
+  text-decoration:none;
+}
+
+/* FEATURES SECTION */
+
+.features-section {
+  width:100%;
+  margin:65px auto 75px;
+}
+
+.section-heading {
+  text-align:center;
+  margin-bottom:32px;
+}
+
+.section-tag {
+  display:inline-block;
+  padding:7px 14px;
+  border-radius:30px;
+  color:#c5b2ff;
+  background:#8055f51c;
+  border:1px solid #8055f544;
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:1.5px;
+}
+
+.section-heading h2 {
+  margin:16px 0 10px;
+  font-size:clamp(27px,4vw,36px);
+  font-weight:850;
+}
+
+.section-heading h2 span {
+  background:linear-gradient(90deg,#a78bfa,#5de0d1);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+}
+
+.section-heading p {
+  color:#aeb7ca;
+  font-size:14px;
+  line-height:1.7;
+}
+
+.features {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:20px;
+  text-align:left;
+}
+
+.feature {
+  position:relative;
+  overflow:hidden;
+  min-height:205px;
+  padding:25px;
+  border:1px solid rgba(255,255,255,.09);
+  border-radius:19px;
+  background:linear-gradient(145deg,#1c2132,#121725);
+  transition:.3s ease;
+}
+
+.feature::after {
+  content:"";
+  position:absolute;
+  width:130px;
+  height:130px;
+  right:-55px;
+  top:-60px;
+  border-radius:50%;
+  background:rgba(128,85,245,.09);
+  filter:blur(10px);
+}
+
+.feature:hover {
+  transform:translateY(-7px);
+  border-color:#8055f5;
+  box-shadow:0 15px 35px rgba(0,0,0,.25);
+}
+
+.feature-icon {
+  width:48px;
+  height:48px;
+  display:grid;
+  place-items:center;
+  margin-bottom:20px;
+  border-radius:14px;
+  font-size:23px;
+}
+
+.purple-icon {
+  background:linear-gradient(135deg,#8055f5,#5132b5);
+}
+
+.blue-icon {
+  background:linear-gradient(135deg,#1877f2,#2852a5);
+}
+
+.pink-icon {
+  background:linear-gradient(135deg,#e4408f,#8d3bc1);
+}
+
+.feature h3 {
+  margin-bottom:10px;
+  color:#fff;
+  font-size:16px;
+}
+
+.feature p {
+  max-width:300px;
+  color:#aeb7ca;
+  font-size:13px;
+  line-height:1.8;
+}
+
+.feature-number {
+  position:absolute;
+  right:19px;
+  bottom:13px;
+  color:rgba(255,255,255,.10);
+  font-size:35px;
+  font-weight:900;
+}
+
+/* FOOTER */
+
+.site-footer {
+  margin-top:40px;
+  padding:45px 7% 20px;
+  border-top:1px solid rgba(255,255,255,.09);
+  background:linear-gradient(180deg,#101321,#090b12);
+}
+
+.footer-content {
+  max-width:1180px;
+  margin:auto;
+  display:grid;
+  grid-template-columns:2fr 1fr 1fr;
+  gap:50px;
+  padding-bottom:35px;
+}
+
+.footer-logo {
+  display:flex;
+  align-items:center;
+  gap:11px;
+  color:#fff;
+  font-size:17px;
+  font-weight:850;
+}
+
+.footer-logo-icon {
+  width:37px;
+  height:37px;
+  display:grid;
+  place-items:center;
+  border-radius:11px;
+  background:linear-gradient(135deg,#945dff,#5947e9);
+}
+
+.brand-highlight {
+  color:#a78bfa;
+}
+
+.footer-brand p {
+  max-width:330px;
+  margin-top:17px;
+  color:#9ca7bd;
+  font-size:13px;
+  line-height:1.9;
+}
+
+.footer-links {
+  display:flex;
+  flex-direction:column;
+  gap:13px;
+}
+
+.footer-links h3 {
+  margin-bottom:5px;
+  color:#fff;
+  font-size:14px;
+}
+
+.footer-links a,
+.footer-links span {
+  width:fit-content;
+  color:#9ca7bd;
+  font-size:13px;
+  text-decoration:none;
+  transition:.2s;
+}
+
+.footer-links a:hover {
+  color:#a78bfa;
+  transform:translateX(4px);
+}
+
+.footer-bottom {
+  max-width:1180px;
+  margin:auto;
+  padding-top:20px;
+  border-top:1px solid rgba(255,255,255,.09);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:15px;
+  flex-wrap:wrap;
+}
+
+.footer-bottom p,
+.footer-bottom span {
+  color:#8994aa;
+  font-size:12px;
+}
+
+/* RESPONSIVE */
+
+@media(max-width:750px) {
+
+  .header-inner {
+    padding:15px 0;
+    flex-direction:column;
+    align-items:flex-start;
+  }
+
+  .nav {
+    justify-content:flex-start;
+  }
+
+  main {
+    padding-top:42px;
+  }
+
+  .platforms {
+    gap:11px;
+  }
+
+  .platform {
+    min-height:115px;
+  }
+
+  .tool-card {
+    padding:23px 20px;
+  }
+
+  .features {
+    grid-template-columns:repeat(2,1fr);
+  }
+
+  .footer-content {
+    grid-template-columns:1fr 1fr;
+    gap:30px;
+  }
+
+  .footer-brand {
+    grid-column:1/-1;
+  }
+}
+
+@media(max-width:480px) {
+
+  h1 {
+    font-size:36px;
+    letter-spacing:-1px;
+  }
+
+  .platforms {
+    grid-template-columns:repeat(2,1fr);
+  }
+
+  .url-row {
+    flex-wrap:wrap;
+  }
+
+  .url-field {
+    flex-basis:100%;
+  }
+
+  .paste-btn,.clear-btn {
+    flex:1;
+  }
+
+  .format-options {
+    grid-template-columns:1fr;
+  }
+
+  .tool-card {
+    padding:19px 15px;
+    border-radius:19px;
+  }
+
+  .continue-btn {
+    min-height:56px;
+    font-size:16px;
+  }
+
+  .features {
+    grid-template-columns:1fr;
+  }
+
+  .feature {
+    min-height:180px;
+  }
+
+  .footer-content {
+    grid-template-columns:1fr 1fr;
+    gap:25px 15px;
+  }
+
+  .footer-brand {
+    grid-column:1/-1;
+  }
+
+  .footer-bottom {
+    flex-direction:column;
+    align-items:flex-start;
+    line-height:1.7;
+  }
+
+  .site-footer {
+    padding:35px 20px 20px;
+  }
+}
+
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after {
+    scroll-behavior:auto!important;
+    transition:none!important;
+  }
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- HEADER -->
+
+<header class="site-header">
+
+  <div class="header-inner">
+
+    <a href="#home" class="brand">
+      <span class="brand-icon">▶</span>
+      <span>Video & Audio Downloader</span>
+    </a>
+
+    <nav class="nav">
+      <a href="#home">Home</a>
+      <a href="#downloader">Downloader</a>
+      <a href="#features">Features</a>
+    </nav>
+
+  </div>
+
+</header>
+
+<main id="home">
+
+  <!-- HERO -->
+
+  <div class="eyebrow">
+    ✦ SIMPLE · FAST · CONVENIENT ✦
+  </div>
+
+  <h1>All Media, <span>Under Your Control</span></h1>
+
+  <p class="intro">
+    A simple and modern media manager for your own videos
+    and audio across supported platforms.
+  </p>
+
+  <!-- PLATFORM LOGOS -->
+
+  <section class="platforms" aria-label="Supported platforms">
+
+    <div class="platform">
+      <img src="https://cdn.simpleicons.org/youtube/FF0000"
+           alt="YouTube Logo">
+      <strong>YouTube</strong>
+    </div>
+
+    <div class="platform">
+      <img src="https://cdn.simpleicons.org/facebook/1877F2"
+           alt="Facebook Logo">
+      <strong>Facebook</strong>
+    </div>
+
+    <div class="platform">
+      <img src="https://cdn.simpleicons.org/tiktok/FFFFFF"
+           alt="TikTok Logo">
+      <strong>TikTok</strong>
+    </div>
+
+    <div class="platform">
+      <img src="https://cdn.simpleicons.org/instagram/E4405F"
+           alt="Instagram Logo">
+      <strong>Instagram</strong>
+    </div>
+
+  </section>
+
+  <!-- DOWNLOADER -->
+
+  <section class="tool-card" id="downloader">
+
+    <label class="field-label" for="mediaUrl">
+      Paste Your Media Link
+    </label>
+
+    <div class="url-row">
+
+      <div class="url-field">
+        <span>🔗</span>
+
+        <input
+          type="url"
+          id="mediaUrl"
+          placeholder="https://example.com/video..."
+          autocomplete="url"
+          inputmode="url"
+        >
+      </div>
+
+      <button class="btn paste-btn" id="pasteBtn" type="button">
+        📋 Paste
+      </button>
+
+      <button class="btn clear-btn" id="clearBtn" type="button">
+        ✕ Clear
+      </button>
+
+    </div>
+
+    <div class="status" id="status" role="status" aria-live="polite"></div>
+
+    <!-- FORMAT -->
+
+    <div class="format-block">
+
+      <label class="field-label">
+        Select Download Format
+      </label>
+
+      <div class="format-options">
+
+        <label class="format-option">
+          <input type="radio" name="format" value="mp4" checked>
+          <strong>🎬 MP4 Video</strong>
+        </label>
+
+        <label class="format-option">
+          <input type="radio" name="format" value="mp3">
+          <strong>🎵 MP3 Audio</strong>
+        </label>
+
+      </div>
+
+    </div>
+
+    <button class="continue-btn" id="continueBtn" type="button">
+      Continue →
+    </button>
+
+    <!-- DOWNLOAD RESULT -->
+
+    <div class="result" id="result">
+
+      <h3 id="resultTitle">Media Ready!</h3>
+
+      <p id="resultInfo">
+        Your authorized media is ready.
+      </p>
+
+      <a class="download-btn" id="downloadBtn"
+         href="#" target="_blank" rel="noopener">
+        ⬇ Download
+      </a>
+
+    </div>
+
+  </section>
+
+  <!-- PREMIUM FEATURES -->
+
+  <section class="features-section" id="features">
+
+    <div class="section-heading">
+
+      <span class="section-tag">WHY CHOOSE US</span>
+
+      <h2>Powerful <span>Features</span></h2>
+
+      <p>
+        Everything you need for a simple and convenient media experience.
+      </p>
+
+    </div>
+
+    <div class="features">
+
+      <article class="feature">
+
+        <div class="feature-icon purple-icon">⚡</div>
+
+        <h3>Smart Detection</h3>
+
+        <p>
+          Automatically recognizes supported platform links
+          with a simple and convenient interface.
+        </p>
+
+        <span class="feature-number">01</span>
+
+      </article>
+
+      <article class="feature">
+
+        <div class="feature-icon blue-icon">🎬</div>
+
+        <h3>MP4 Video</h3>
+
+        <p>
+          Choose MP4 video format for supported media
+          that you own or have permission to use.
+        </p>
+
+        <span class="feature-number">02</span>
+
+      </article>
+
+      <article class="feature">
+
+        <div class="feature-icon pink-icon">🎵</div>
+
+        <h3>MP3 Audio</h3>
+
+        <p>
+          Select MP3 audio format for compatible
+          and authorized media files.
+        </p>
+
+        <span class="feature-number">03</span>
+
+      </article>
+
+    </div>
+
+  </section>
+
+</main>
+
+<!-- PREMIUM FOOTER -->
+
+<footer class="site-footer">
+
+  <div class="footer-content">
+
+    <div class="footer-brand">
+
+      <div class="footer-logo">
+
+        <span class="footer-logo-icon">▶</span>
+
+        <span>
+          Video & Audio
+          <span class="brand-highlight">Downloader</span>
+        </span>
+
+      </div>
+
+      <p>
+        A simple and modern media experience.
+        Manage your authorized media in one place.
+      </p>
+
+    </div>
+
+    <div class="footer-links">
+
+      <h3>Quick Links</h3>
+
+      <a href="#home">Home</a>
+      <a href="#downloader">Downloader</a>
+      <a href="#features">Features</a>
+
+    </div>
+
+    <div class="footer-links">
+
+      <h3>Supported Platforms</h3>
+
+      <span>YouTube</span>
+      <span>Facebook</span>
+      <span>TikTok</span>
+      <span>Instagram</span>
+
+    </div>
+
+  </div>
+
+  <div class="footer-bottom">
+
+    <p>
+      © 2026 Video & Audio Downloader. All Rights Reserved.
+    </p>
+
+    <span>Created by Md Arafat Bhuiyan</span>
+
+  </div>
+
+</footer>
+
+<!-- JAVASCRIPT -->
+
+<script>
+
+const urlInput = document.getElementById("mediaUrl");
+const statusBox = document.getElementById("status");
+const resultBox = document.getElementById("result");
+const continueBtn = document.getElementById("continueBtn");
+
+const supportedHosts = {
+  "youtube.com":"YouTube",
+  "youtu.be":"YouTube",
+  "facebook.com":"Facebook",
+  "fb.watch":"Facebook",
+  "tiktok.com":"TikTok",
+  "instagram.com":"Instagram"
+};
+
+// PLATFORM DETECTION
+
+function detectPlatform(value) {
+
+  try {
+
+    const url = new URL(value);
+    const host = url.hostname.toLowerCase().replace(/^www\./,"");
+
+    for (const domain in supportedHosts) {
+
+      if (host === domain || host.endsWith("." + domain)) {
+        return supportedHosts[domain];
+      }
+
+    }
+
+    return null;
+
+  } catch {
+    return null;
+  }
+
+}
+
+// STATUS MESSAGE
+
+function showStatus(message,type) {
+
+  statusBox.textContent = message;
+  statusBox.className = "status show " + type;
+
+}
+
+// AUTOMATIC DETECTION
+
+urlInput.addEventListener("input",() => {
+
+  resultBox.style.display = "none";
+
+  const value = urlInput.value.trim();
+
+  if (!value) {
+    statusBox.className = "status";
+    return;
+  }
+
+  const platform = detectPlatform(value);
+
+  if (platform) {
+
+    showStatus(
+      "✓ " + platform + " link detected. Choose MP4 or MP3.",
+      "success"
+    );
+
+  } else {
+
+    showStatus(
+      "Please enter a supported YouTube, Facebook, TikTok or Instagram link.",
+      "info"
+    );
+
+  }
+
+});
+
+// PASTE BUTTON
+
+document.getElementById("pasteBtn").addEventListener("click",async() => {
+
+  try {
+
+    const text = await navigator.clipboard.readText();
+
+    if (!text) {
+      showStatus("Clipboard is empty. Copy a link first.","error");
+      return;
+    }
+
+    urlInput.value = text;
+    urlInput.dispatchEvent(new Event("input"));
+
+  } catch {
+
+    showStatus(
+      "Clipboard permission unavailable. Press Ctrl + V in the input box.",
+      "error"
+    );
+
+  }
+
+});
+
+// CLEAR BUTTON
+
+document.getElementById("clearBtn").addEventListener("click",() => {
+
+  urlInput.value = "";
+  statusBox.className = "status";
+  resultBox.style.display = "none";
+  urlInput.focus();
+
+});
+
+// CONTINUE BUTTON
+
+continueBtn.addEventListener("click",async() => {
+
+  const url = urlInput.value.trim();
+  const platform = detectPlatform(url);
+
+  if (!url) {
+    showStatus("Please paste a media URL first.","error");
+    return;
+  }
+
+  if (!platform) {
+    showStatus("Invalid or unsupported platform URL.","error");
+    return;
+  }
+
+  const format = document.querySelector(
+    'input[name="format"]:checked'
+  ).value;
+
+  resultBox.style.display = "none";
+
+  continueBtn.disabled = true;
+  continueBtn.textContent = "Processing...";
+
+  try {
+
+    // Requires a separately configured backend.
+    // Backend must only process authorized media.
+
+    const response = await fetch("/api/download", {
+
+      method:"POST",
+
+      headers:{
+        "Content-Type":"application/json"
+      },
+
+      body:JSON.stringify({
+        url:url,
+        platform:platform,
+        format:format
+      })
+
+    });
+
+    if (!response.ok) {
+      throw new Error("Processing service unavailable.");
+    }
+
+    const data = await response.json();
+
+    if (!data.success) {
+      throw new Error(data.message || "Media processing failed.");
+    }
+
+    if (typeof data.downloadUrl !== "string") {
+      throw new Error("Download link is missing.");
+    }
+
+    const downloadUrl = new URL(data.downloadUrl,location.origin);
+
+    if (
+      downloadUrl.protocol !== "https:" &&
+      downloadUrl.origin !== location.origin
+    ) {
+      throw new Error("Invalid download URL.");
+    }
+
+    document.getElementById("resultTitle").textContent =
+      platform + " " + format.toUpperCase() + " Ready";
+
+    document.getElementById("resultInfo").textContent =
+      "Your authorized media is ready.";
+
+    const downloadBtn = document.getElementById("downloadBtn");
+
+    downloadBtn.href = downloadUrl.href;
+    downloadBtn.textContent = "⬇ Download " + format.toUpperCase();
+
+    resultBox.style.display = "block";
+
+    showStatus("✓ Processing completed successfully.","success");
+
+  } catch(error) {
+
+    showStatus(
+      error.message || "Backend connection failed.",
+      "error"
+    );
+
+  } finally {
+
+    continueBtn.disabled = false;
+    continueBtn.textContent = "Continue →";
+
+  }
+
+});
+
+</script>
+
+</body>
+</html>
